@@ -64,13 +64,14 @@ class AdminService {
         ];
     }
 
-    public function getUsersList(string $search = '', ?string $status = null): array {
+    public function getUsersList(string $search = '', ?string $status = null, string $sort = 'default'): array {
         $sql = "SELECT user_id, email, full_name, phone, role, status, created_at FROM users WHERE role = 'User'";
         $params = [];
 
         if (trim($search) !== '') {
-            $sql .= " AND (email LIKE ? OR full_name LIKE ?)";
+            $sql .= " AND (email LIKE ? OR full_name LIKE ? OR phone LIKE ?)";
             $kw = '%' . trim($search) . '%';
+            $params[] = $kw;
             $params[] = $kw;
             $params[] = $kw;
         }
@@ -78,14 +79,15 @@ class AdminService {
             $sql .= " AND status = ?";
             $params[] = $status;
         }
-        $sql .= " ORDER BY created_at DESC";
+        $orderDir = ($sort === 'oldest') ? 'ASC' : 'DESC';
+        $sql .= " ORDER BY created_at {$orderDir}, user_id {$orderDir}";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
 
-    public function toggleUserLock(int $adminId, int $targetUserId, bool $lock): void {
+    public function toggleUserLock(int $adminId, int $targetUserId, bool $lock, string $reason = ''): void {
         $newStatus = $lock ? 'Locked' : 'Active';
         // Tăng token_version nếu khóa để đá phiên đăng nhập ngay lập tức
         $stmt = $this->db->prepare("
@@ -100,7 +102,11 @@ class AdminService {
         }
 
         $action = $lock ? 'LOCK_USER' : 'UNLOCK_USER';
-        $this->writeLog($adminId, $action, "User#{$targetUserId}", "Admin đổi trạng thái tài khoản sang {$newStatus}");
+        $details = "Admin đổi trạng thái tài khoản sang {$newStatus}";
+        if ($lock && trim($reason) !== '') {
+            $details .= " (Lý do: " . trim($reason) . ")";
+        }
+        $this->writeLog($adminId, $action, "User#{$targetUserId}", $details);
     }
 
     /**
@@ -143,15 +149,20 @@ class AdminService {
         }
 
         $name = trim($data['name'] ?? $cat['name']);
+        $type = $data['type'] ?? $cat['type'];
         $icon = trim($data['icon'] ?? $cat['icon']);
         $color = trim($data['color'] ?? $cat['color']);
         $isHidden = isset($data['is_hidden']) ? (int)(bool)$data['is_hidden'] : (int)$cat['is_hidden'];
 
+        if ($name === '' || !in_array($type, ['Thu', 'Chi'], true)) {
+            throw new InvalidArgumentException('Tên danh mục và phân loại (Thu/Chi) không hợp lệ.');
+        }
+
         $upd = $this->db->prepare("
-            UPDATE categories SET name = ?, icon = ?, color = ?, is_hidden = ?
+            UPDATE categories SET name = ?, type = ?, icon = ?, color = ?, is_hidden = ?
             WHERE category_id = ? AND user_id IS NULL
         ");
-        $upd->execute([$name, $icon, $color, $isHidden, $categoryId]);
+        $upd->execute([$name, $type, $icon, $color, $isHidden, $categoryId]);
 
         $this->writeLog($adminId, 'UPDATE_MASTER_CATEGORY', "Category#{$categoryId}", "Cập nhật danh mục mặc định '{$name}'");
     }
