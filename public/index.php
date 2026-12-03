@@ -1,11 +1,263 @@
 <?php
 declare(strict_types=1);
 
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
+$basePath = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+$basePath = $basePath === '/' ? '' : rtrim($basePath, '/');
+$relativeUri = ($basePath !== '' && str_starts_with($uri, $basePath))
+    ? substr($uri, strlen($basePath))
+    : $uri;
+$route = '/' . trim($relativeUri, '/');
+if (str_starts_with($route, '/index.php')) {
+    $route = '/' . ltrim(substr($route, strlen('/index.php')), '/');
+}
+
+// ================= GIAO DIỆN TRANG CHỦ (HTML) =================
+if ($method === 'GET' && !str_starts_with($route, '/api/')) {
+    header('Content-Type: text/html; charset=utf-8');
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý chi tiêu cá nhân - Trang chủ</title>
+  <link rel="stylesheet" href="css/home.css" />
+</head>
+<body class="home-body">
+  <div class="page-container">
+    <!-- Header điều hướng -->
+    <header class="site-header">
+      <a href="./" class="brand-logo">Quản lý chi tiêu<br />cá nhân</a>
+
+      <nav class="main-nav" aria-label="Điều hướng trang chủ">
+        <a href="#intro">Giới thiệu</a>
+        <a href="#blog">Blog Kiến thức</a>
+        <a href="#contact">Liên hệ</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="login.php" class="btn-login">Đăng nhập</a>
+        <a href="register.php" class="btn-register">Đăng ký</a>
+      </div>
+    </header>
+
+    <hr class="section-line" />
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="intro">
+      <h1>Kiểm soát tài chính &nbsp;của bạn từ hôm nay</h1>
+      <p class="hero-subtitle">Ghi chép thu chi, lập ngân sách thông minh và phân tích báo cáo chi tiết</p>
+
+      <div class="hero-actions">
+        <a href="index.html" class="btn-cta-cyan">
+          <span>Trải nghiệm ngay</span>
+          <span class="arrow-icon" aria-hidden="true">→</span>
+        </a>
+        <a href="#features" class="btn-cta-teal">Tìm hiểu thêm</a>
+      </div>
+    </section>
+
+    <!-- Tính năng nổi bật -->
+    <section class="features-section" id="features">
+      <h2 class="features-heading">Tính năng nổi bật</h2>
+
+      <div class="features-grid">
+        <article class="feature-item">
+          <div class="feature-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="14" y2="17" />
+            </svg>
+          </div>
+          <h3>1. Ghi chép thu chi</h3>
+          <p>Ghi chép thu chi lập<br />ngân sách đơn giản<br />và theo dõi mọi khoản chi.</p>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3v9l6.5 3.8" />
+            </svg>
+          </div>
+          <h3>2. Lập danh sách</h3>
+          <p>Lập ngân sách chi tiêu hợp lý<br />ngăn chặn chi tiêu vượt mức</p>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
+              <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+            </svg>
+          </div>
+          <h3>3. Phân tích báo cáo</h3>
+          <p>Phân tích báo cáo chi tiêu chi tiết<br />giúp bạn hiểu rõ tài chính của mình</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bài viết & Mẹo nổi bật + Thông báo mới nhất -->
+    <section class="content-split" id="blog">
+      <div class="articles-col">
+        <h2 class="block-heading">Bài viết &amp; Mẹo nổi bật</h2>
+
+        <div class="articles-grid" id="articlesGrid">
+          <article class="article-card" data-title="1. 5 Cách tiết kiệm hiệu quả" data-body="Ghi chép mọi khoản chi hằng ngày và tách riêng ví chi tiêu với ví tiết kiệm để kiểm soát dòng tiền.">
+            <div class="thumb-placeholder" aria-hidden="true">
+              <svg width="30" height="24" viewBox="0 0 28 22" fill="none" stroke="#111827" stroke-width="2">
+                <rect x="2" y="2" width="24" height="18" rx="2" />
+                <circle cx="9" cy="8" r="2" />
+                <path d="M3 18l6-5 4 3.5 4.5-5L25 18" />
+              </svg>
+            </div>
+            <h3>1. 5 Cách tiết kiệm<br />hiệu quả</h3>
+            <span class="view-count">326 lượt xem</span>
+          </article>
+
+          <article class="article-card" data-title="2. Hiểu quy tắc 50/30/20" data-body="Phân bổ thu nhập theo tỷ lệ 50% nhu cầu thiết yếu, 30% mong muốn cá nhân và 20% tiết kiệm, trả nợ.">
+            <div class="thumb-placeholder" aria-hidden="true">
+              <svg width="30" height="24" viewBox="0 0 28 22" fill="none" stroke="#111827" stroke-width="2">
+                <rect x="2" y="2" width="24" height="18" rx="2" />
+                <circle cx="9" cy="8" r="2" />
+                <path d="M3 18l6-5 4 3.5 4.5-5L25 18" />
+              </svg>
+            </div>
+            <h3>2. Hiểu quy tắc<br />50/30/20</h3>
+            <span class="view-count">284 lượt xem</span>
+          </article>
+
+          <article class="article-card" data-title="3. Mẹo mua sắm thông minh" data-body="Lập danh sách trước khi mua sắm và đặt hạn mức ngân sách cho danh mục Mua sắm để tránh bội chi.">
+            <div class="thumb-placeholder" aria-hidden="true">
+              <svg width="30" height="24" viewBox="0 0 28 22" fill="none" stroke="#111827" stroke-width="2">
+                <rect x="2" y="2" width="24" height="18" rx="2" />
+                <circle cx="9" cy="8" r="2" />
+                <path d="M3 18l6-5 4 3.5 4.5-5L25 18" />
+              </svg>
+            </div>
+            <h3>3. Mẹo mua sắm<br />thông minh</h3>
+            <span class="view-count">241 lượt xem</span>
+          </article>
+
+          <article class="article-card" data-title="4. Bí quyết tích luỹ" data-body="Xây dựng quỹ dự phòng từ 3 đến 6 tháng chi phí sinh hoạt trước khi bắt đầu các mục tiêu dài hạn.">
+            <div class="thumb-placeholder" aria-hidden="true">
+              <svg width="30" height="24" viewBox="0 0 28 22" fill="none" stroke="#111827" stroke-width="2">
+                <rect x="2" y="2" width="24" height="18" rx="2" />
+                <circle cx="9" cy="8" r="2" />
+                <path d="M3 18l6-5 4 3.5 4.5-5L25 18" />
+              </svg>
+            </div>
+            <h3>4. Bí quyết<br />tích luỹ</h3>
+            <span class="view-count">198 lượt xem</span>
+          </article>
+
+          <article class="article-card" data-title="5. Tránh bẫy nợ tín dụng" data-body="Thanh toán dư nợ thẻ tín dụng đúng hạn và theo dõi chi tiêu theo từng tuần bằng công cụ ngân sách.">
+            <div class="thumb-placeholder" aria-hidden="true">
+              <svg width="30" height="24" viewBox="0 0 28 22" fill="none" stroke="#111827" stroke-width="2">
+                <rect x="2" y="2" width="24" height="18" rx="2" />
+                <circle cx="9" cy="8" r="2" />
+                <path d="M3 18l6-5 4 3.5 4.5-5L25 18" />
+              </svg>
+            </div>
+            <h3>5. Tránh bẫy<br />nợ tín dụng</h3>
+            <span class="view-count">175 lượt xem</span>
+          </article>
+
+          <article class="article-card" data-title="6. Tự do tài chính tuổi 30" data-body="Theo dõi tỷ lệ tiết kiệm hàng tháng, tối ưu chi phí cố định và duy trì kỷ luật tài chính đều đặn.">
+            <div class="thumb-placeholder" aria-hidden="true">
+              <svg width="30" height="24" viewBox="0 0 28 22" fill="none" stroke="#111827" stroke-width="2">
+                <rect x="2" y="2" width="24" height="18" rx="2" />
+                <circle cx="9" cy="8" r="2" />
+                <path d="M3 18l6-5 4 3.5 4.5-5L25 18" />
+              </svg>
+            </div>
+            <h3>6. Tự do tài<br />chính tuổi 30</h3>
+            <span class="view-count">312 lượt xem</span>
+          </article>
+        </div>
+      </div>
+
+      <!-- Cột thông báo mới nhất -->
+      <aside class="notice-card">
+        <h2 class="notice-title">Thông báo mới nhất</h2>
+
+        <ul class="notice-list" id="noticeList">
+          <li>
+            <span class="notice-arrow" aria-hidden="true">→</span>
+            <span>Cập nhật tính năng xuất<br />Excel v2.0 (20/11/2026)</span>
+          </li>
+          <li>
+            <span class="notice-arrow" aria-hidden="true">→</span>
+            <span>Hệ thống bảo trì định kì<br />(10/07/2026)</span>
+          </li>
+          <li>
+            <span class="notice-arrow" aria-hidden="true">→</span>
+            <span>Bổ sung tính năng thêm<br />danh mục mới (05/06/2026)</span>
+          </li>
+          <li>
+            <span class="notice-arrow" aria-hidden="true">→</span>
+            <span>Khắc phục lỗi đồng bộ dữ<br />liệu ví (02/11/2026)</span>
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <hr class="section-line footer-line" />
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+      <div class="footer-left">
+        <strong>Quản lý chi tiêu cá nhân</strong>
+        <div class="footer-links-left">
+          <a href="#intro">Điều khoản</a>
+          <span>|</span>
+          <a href="#intro">Bảo mật</a>
+          <span>|</span>
+          <a href="#features">Hỗ trợ</a>
+          <span>|</span>
+          <a href="#contact">Liên hệ</a>
+        </div>
+      </div>
+
+      <div class="footer-right">
+        <a href="#intro">Giới thiệu</a>
+        <span>|</span>
+        <a href="#features">Tính năng</a>
+        <span>|</span>
+        <a href="#blog">Blog</a>
+        <span>|</span>
+        <a href="#contact">Liên hệ</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal xem nhanh bài viết -->
+  <div class="modal-backdrop" id="articleModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="articleModalTitle">Bài viết</h3>
+        <button type="button" class="modal-close" id="closeArticleModal" aria-label="Đóng">✕</button>
+      </div>
+      <p id="articleModalBody" class="modal-desc"></p>
+    </div>
+  </div>
+
+  <script src="js/home.js"></script>
+</body>
+</html>
+<?php
+    exit;
+}
+
+// ================= API ROUTER (JSON) =================
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+if ($method === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
@@ -17,16 +269,16 @@ require_once __DIR__ . '/../src/Common/AuthGuard.php';
 require_once __DIR__ . '/../src/Common/OwnershipGuard.php';
 require_once __DIR__ . '/../src/Common/StorageService.php';
 require_once __DIR__ . '/../src/Common/MailService.php';
-require_once __DIR__ . '/../src/Modules/Identity/UserProfileService.php';
-require_once __DIR__ . '/../src/Modules/Identity/AuthService.php';
-require_once __DIR__ . '/../src/Modules/Finance/WalletService.php';
-require_once __DIR__ . '/../src/Modules/Finance/CategoryService.php';
-require_once __DIR__ . '/../src/Modules/Finance/BudgetService.php';
-require_once __DIR__ . '/../src/Modules/Finance/TransactionService.php';
-require_once __DIR__ . '/../src/Modules/Analytics/DashboardReportService.php';
-require_once __DIR__ . '/../src/Modules/Analytics/ExportService.php';
-require_once __DIR__ . '/../src/Modules/Analytics/CmsAndNotificationService.php';
-require_once __DIR__ . '/../src/Modules/Admin/AdminService.php';
+require_once __DIR__ . '/../Auth/userprofile.php';
+require_once __DIR__ . '/../Auth/auth.php';
+require_once __DIR__ . '/../src/wallet.php';
+require_once __DIR__ . '/../src/category.php';
+require_once __DIR__ . '/../src/budget.php';
+require_once __DIR__ . '/../src/transaction.php';
+require_once __DIR__ . '/../src/dashboard.php';
+require_once __DIR__ . '/../src/export.php';
+require_once __DIR__ . '/../src/nofication.php';
+require_once __DIR__ . '/../Admin/admin.php';
 
 $db = Database::getConnection();
 $profileService     = new UserProfileService($db);
@@ -39,11 +291,6 @@ $reportService      = new DashboardReportService($db, $budgetService);
 $exportService      = new ExportService($db);
 $cmsService         = new CmsAndNotificationService($db);
 $adminService       = new AdminService($db);
-
-$method = $_SERVER['REQUEST_METHOD'];
-$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$basePath = dirname($_SERVER['SCRIPT_NAME']);
-$route = '/' . trim(substr($uri, strlen($basePath)), '/');
 
 $rawBody = file_get_contents('php://input');
 $input = json_decode($rawBody, true);
