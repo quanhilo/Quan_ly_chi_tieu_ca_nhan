@@ -127,3 +127,4 @@ router.delete('/master-categories/:id', async (req, res) => {
 });
 
 module.exports = router;
+// Cap nhat chuc nang admin
