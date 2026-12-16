@@ -248,3 +248,4 @@ async function enableMasterCat(id) {
 </script>
 
 <?php require_once __DIR__ . '/includes/app_shell_end.php'; ?>
+// Cap nhat chuc nang admin
